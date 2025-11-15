@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA Power Quiz!</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="quiz-container">
+        <header>
+            <h1>🌟 IA Power Quiz 🌟</h1>
+            <p>Sei pronto a sfidare l'Intelligenza Artificiale? Rispondi alle 10 domande!</p>
+        </header>
+
+        <div id="quiz-area">
+            </div>
+
+        <div id="result-area" class="hidden">
+            <h2>🏆 Risultato Finale 🏆</h2>
+            <p id="final-score">Il tuo punteggio è: 0/10</p>
+            <p id="final-message">Ottimo lavoro!</p>
+            <button onclick="window.location.reload()">Ricomincia il Quiz</button>
+        </div>
+
+        <button id="start-btn">🚀 INIZIA LA SFIDA IA 🚀</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+:root {
+    --color-primary: #8a2be2; /* Blu-Viola Acceso */
+    --color-secondary: #ff6347; /* Rosso-Arancio Vibrante */
+    --color-accent: #3cb371; /* Verde Giungla */
+    --color-background: #e6e6fa; /* Lavanda molto chiaro */
+    --color-text: #191970; /* Blu scuro per testo */
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, var(--color-background), #f0f8ff);
+    color: var(--color-text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+}
+
+.quiz-container {
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+    border: 5px solid var(--color-primary); /* Bordo colorato */
+}
+
+h1 {
+    color: var(--color-primary);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 5px;
+}
+
+h2 {
+    color: var(--color-secondary);
+}
+
+p {
+    margin-bottom: 20px;
+}
+
+/* BOTTONI GENERALI */
+button {
+    background-color: var(--color-primary);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 30px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin: 10px;
+    font-weight: bold;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+button:hover {
+    background-color: #7b29d4;
+    transform: translateY(-2px);
+}
+
+/* AREA DOMANDE */
+.question-block {
+    margin-top: 30px;
+    padding: 20px;
+    background-color: #fff0f5; /* Rosa chiaro per il blocco domanda */
+    border-radius: 15px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+    border: 2px solid var(--color-secondary);
+}
+
+.question-text {
+    font-size: 1.4em;
+    font-weight: bold;
+    color: var(--color-text);
+    margin-bottom: 25px;
+}
+
+/* OPZIONI DI RISPOSTA (Nuovo stile a pulsante) */
+.options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.option-btn {
+    background-color: #f0f8ff; /* Azzurro chiaro */
+    color: var(--color-text);
+    padding: 15px;
+    border: 2px solid var(--color-primary);
+    text-align: left;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.option-btn:hover {
+    background-color: #e0f7fa; /* Azzurro leggermente più scuro */
+    transform: scale(1.02);
+}
+
+/* FEEDBACK (Corretto/Errato) */
+.feedback-box {
+    padding: 10px;
+    margin-top: 15px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.correct-feedback {
+    background-color: #d4edda; /* Verde chiaro */
+    color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+}
+
+.incorrect-feedback {
+    background-color: #f8d7da; /* Rosso chiaro */
+    color: #dc3545;
+    border: 1px solid #dc3545;
+}
+
+/* RISULTATO FINALE */
+#result-area {
+    padding: 30px;
+    background: linear-gradient(45deg, #ffe0b2, #ffcc80); /* Sfondo Arancione/Oro */
+    border-radius: 15px;
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    color: var(--color-text);
+}
+
+#final-score {
+    font-size: 2em;
+    font-weight: 900;
+    color: var(--color-secondary);
+    margin: 10px 0;
+}
+
+.hidden {
+    display: none;
+}
+let currentQuestionIndex = 0;
+let score = 0;
+let quizStarted = false;
+
+const questions = [
+    {
+        question: "1/10: Cosa significa l'acronimo 'IA'?",
+        options: ["Ingegneria Avanzata", "Informatica Applicata", "Intelligenza Artificiale", "Interazione Automatica"],
+        correct: "Intelligenza Artificiale"
+    },
+    {
+        question: "2/10: Quale campo dell'IA permette alle macchine di 'imparare' dai dati senza essere esplicitamente programmate?",
+        options: ["Cloud Computing", "Machine Learning", "Data Mining", "Web Design"],
+        correct: "Machine Learning"
+    },
+    {
+        question: "3/10: Quale famoso gioco da tavolo è stato vinto dall'IA AlphaGo?",
+        options: ["Scacchi", "Dama", "Go", "Monopoly"],
+        correct: "Go"
+    },
+    {
+        question: "4/10: I sistemi di navigazione GPS e i suggerimenti di percorso utilizzano forme di IA?",
+        options: ["Assolutamente Sì", "No, usano solo il satellite", "Solo nei giorni festivi", "È un segreto"],
+        correct: "Assolutamente Sì"
+    },
+    {
+        question: "5/10: Che cos'è un 'Chatbot'?",
+        options: ["Un robot che chiacchiera al bar", "Un programma che simula una conversazione umana", "Un tipo di modem", "Un virus informatico"],
+        correct: "Un programma che simula una conversazione umana"
+    },
+    {
+        question: "6/10: L'IA è in grado di sentire le vere emozioni umane (gioia, tristezza) oggi?",
+        options: ["Sì, come noi", "No, ma le simula perfettamente", "Sì, ma solo i robot più costosi", "No, non ha coscienza"],
+        correct: "No, non ha coscienza"
+    },
+    {
+        question: "7/10: Qual è il nome della tecnologia che permette all'IA di creare nuove immagini e testi mai visti prima?",
+        options: ["IA Transformativa", "IA Generativa", "IA Analitica", "IA Quantistica"],
+        correct: "IA Generativa"
+    },
+    {
+        question: "8/10: In quale settore l'IA aiuta a diagnosticare malattie analizzando immagini mediche?",
+        options: ["Agricoltura", "Medicina", "Astronomia", "Geografia"],
+        correct: "Medicina"
+    },
+    {
+        question: "9/10: Qual è l'unità fondamentale (il 'cervello') che elabora le informazioni nelle reti neurali artificiali?",
+        options: ["Il Pixel", "Il Neurone Artificiale", "Il Bit", "L'Elettrone"],
+        correct: "Il Neurone Artificiale"
+    },
+    {
+        question: "10/10: Quale test valuta la capacità di una macchina di esibire un comportamento intelligente indistinguibile da quello umano?",
+        options: ["Test di Turing", "Test di Einstein", "Test di Newton", "Test di Babbage"],
+        correct: "Test di Turing"
+    }
+];
+
+const quizArea = document.getElementById('quiz-area');
+const resultArea = document.getElementById('result-area');
+const startBtn = document.getElementById('start-btn');
+
+startBtn.addEventListener('click', startQuiz);
+
+/**
+ * Inizia il quiz, nascondendo il pulsante iniziale e mostrando la prima domanda.
+ */
+function startQuiz() {
+    quizStarted = true;
+    startBtn.classList.add('hidden');
+    resultArea.classList.add('hidden');
+    score = 0;
+    currentQuestionIndex = 0;
+    loadQuestion();
+}
+
+/**
+ * Carica la domanda corrente nell'HTML.
+ */
+function loadQuestion() {
+    if (currentQuestionIndex >= questions.length) {
+        showResults();
+        return;
+    }
+
+    const q = questions[currentQuestionIndex];
+    
+    // Costruisce l'HTML della domanda e delle opzioni
+    let questionHTML = `
+        <div class="question-block" id="q-block-${currentQuestionIndex}">
+            <p class="question-text">${q.question}</p>
+            <div class="options-container">
+    `;
+
+    q.options.forEach(option => {
+        questionHTML += `<button class="option-btn" data-answer="${option}" onclick="checkAnswer(this, '${q.correct}')">${option}</button>`;
+    });
+
+    questionHTML += `
+            </div>
+            <div class="feedback-box hidden" id="feedback-${currentQuestionIndex}"></div>
+        </div>
+    `;
+
+    quizArea.innerHTML = questionHTML;
+}
+
+/**
+ * Controlla la risposta selezionata dall'utente.
+ * @param {HTMLElement} button - Il bottone cliccato.
+ * @param {string} correct - La risposta corretta.
+ */
+function checkAnswer(button, correct) {
+    // Disabilita tutti i bottoni una volta che la risposta è stata data
+    const optionButtons = document.querySelectorAll('.option-btn');
+    optionButtons.forEach(btn => btn.disabled = true);
+
+    const userAnswer = button.getAttribute('data-answer');
+    const feedbackBox = document.getElementById(`feedback-${currentQuestionIndex}`);
+    
+    feedbackBox.classList.remove('hidden');
+
+    if (userAnswer === correct) {
+        score++;
+        feedbackBox.classList.add('correct-feedback');
+        feedbackBox.innerHTML = '🎉 **Corretto!** Sei un vero AI-Expert!';
+        button.style.backgroundColor = 'var(--color-accent)'; // Evidenzia la risposta verde
+    } else {
+        feedbackBox.classList.add('incorrect-feedback');
+        feedbackBox.innerHTML = `❌ **Sbagliato!** La risposta corretta era: **${correct}**`;
+        button.style.backgroundColor = 'var(--color-secondary)'; // Evidenzia la risposta errata rossa
+        
+        // Evidenzia anche la risposta giusta per imparare
+        optionButtons.forEach(btn => {
+            if (btn.getAttribute('data-answer') === correct) {
+                btn.style.border = `3px solid var(--color-accent)`;
+            }
+        });
+    }
+
+    // Passa alla prossima domanda dopo un breve ritardo
+    setTimeout(() => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }, 2500); // 2.5 secondi di ritardo per leggere il feedback
+}
+
+/**
+ * Mostra la schermata finale con i risultati.
+ */
+function showResults() {
+    quizArea.innerHTML = '';
+    resultArea.classList.remove('hidden');
+    
+    document.getElementById('final-score').textContent = `Il tuo punteggio è: ${score} / ${questions.length}`;
+
+    const finalMessageElement = document.getElementById('final-message');
+    
+    if (score === questions.length) {
+        finalMessageElement.innerHTML = "✨ **WOW! Punteggio Perfetto!** La nostra IA ti fa i complimenti!";
+        finalMessageElement.style.color = 'var(--color-accent)';
+    } else if (score >= questions.length / 2) {
+        finalMessageElement.innerHTML = "👍 **Ottimo risultato!** Hai una solida base sull'Intelligenza Artificiale!";
+        finalMessageElement.style.color = 'var(--color-primary)';
+    } else {
+        finalMessageElement.innerHTML = "📚 **Non male!** Continua a esplorare il mondo dell'IA, c'è tanto da imparare!";
+        finalMessageElement.style.color = 'var(--color-secondary)';
+    }
+}
